@@ -1,0 +1,53 @@
+plugins {
+    id 'groovy'
+    id 'application'
+}
+
+group = 'com.paracogas'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.apache.groovy:groovy-all:4.0.18'
+    implementation 'org.apache.groovy:groovy-sql:4.0.18'
+    implementation 'org.apache.groovy:groovy-json:4.0.18'
+
+    // MySQL driver
+    implementation 'com.mysql:mysql-connector-j:8.2.0'
+
+    // HTTP client (cleaner than raw HttpURLConnection)
+    implementation 'org.apache.httpcomponents.client5:httpclient5:5.3.1'
+
+    // Logging
+    implementation 'ch.qos.logback:logback-classic:1.4.14'
+    implementation 'org.slf4j:slf4j-api:2.0.11'
+
+    // Testing
+    testImplementation 'org.spockframework:spock-core:2.4-M1-groovy-4.0'
+}
+
+application {
+    mainClass = project.findProperty('mainClass') ?: 'com.paracogas.validator.Application'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Allow running with:
+//   ./gradlew run                                                          → runs validator
+//   ./gradlew run -PmainClass=com.paracogas.validator.GeocodeResolver \
+//       --args="./output/validation-results-mismatches.csv"                → runs geocoder
+//   ./gradlew run -PmainClass=com.paracogas.validator.GeocodeResolver \
+//       --args="./output/validation-results-mismatches.csv YOUR_HERE_KEY"  → with HERE fallback
+run {
+    standardInput = System.in
+}
